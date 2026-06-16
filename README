@@ -1,0 +1,103 @@
+# Sistema de Tienda Virtual - Proyecto tienda-tecsup
+
+Este repositorio contiene el código fuente de una plataforma de comercio electrónico desarrollada en Laravel (PHP). El sistema integra un catálogo dinámico de productos, una pasarela de pagos simulada en entorno de pruebas mediante Stripe API y un módulo de auditoría comercial automatizado que despacha notificaciones push instantáneas a través de la API de Telegram.
+
+---
+
+## 1. Requisitos del Sistema
+Antes de iniciar con la instalación, asegúrese de contar con las siguientes herramientas en su entorno local:
+* PHP >= 8.1
+* Composer
+* Servidor de Base de Datos MySQL
+
+---
+
+## 2. Guía de Instalación y Configuración Local
+
+Siga esta secuencia de comandos en su terminal para clonar, configurar y desplegar la solución:
+
+1. **Clonar el repositorio** dentro de su directorio de desarrollo:
+   ```bash
+   git clone [https://github.com/tu-usuario/tienda-tecsup.git](https://github.com/tu-usuario/tienda-tecsup.git)
+   cd tienda-tecsup
+Instalar las dependencias de backend gestionadas por Composer:
+
+
+composer install
+Inicializar el archivo de entorno global:
+
+
+cp .env.example .env
+(Proceda a abrir el archivo .env recién creado y configure las variables detalladas en la siguiente sección).
+
+Generar la clave de encriptación de la aplicación:
+
+
+php artisan key:generate
+Ejecutar las migraciones para estructurar la base de datos MySQL de forma automática:
+
+
+php artisan migrate
+Levantar el servidor local de desarrollo:
+
+
+php artisan serve
+Acceda a la aplicación desde su navegador web ingresando a: http://127.0.0.1:8000.
+
+3. Variables de Entorno Necesarias (.env)
+A continuación, se detalla la estructura obligatoria de variables que debe contener su archivo .env local. Los valores mostrados son marcadores de posición (placeholders) para evitar la exposición de credenciales o claves privadas reales.
+
+APP_NAME="Tecsup Store"
+APP_ENV=local
+APP_KEY=base64:clave_automatica_de_laravel
+APP_DEBUG=true
+APP_URL=[http://127.0.0.1:8000](http://127.0.0.1:8000)
+
+# Credenciales de Base de Datos Local
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=tienda_tecsup
+DB_USERNAME=root
+DB_PASSWORD=tu_clave_de_mysql_aqui
+
+# Credenciales de la Pasarela de Pago Stripe (Modo Sandbox)
+STRIPE_KEY=pk_test_introduzca_aqui_su_llave_publica_de_stripe
+STRIPE_SECRET=sk_test_introduzca_aqui_su_llave_secreta_de_stripe
+
+# Credenciales del Canal de Auditoria Telegram
+TELEGRAM_BOT_TOKEN=introduzca_aqui_el_token_entregado_por_botfather
+TELEGRAM_CHAT_ID=introduzca_aqui_el_id_numerico_del_chat_o_canal
+4. Pasos de Configuración de Servicios
+Configuración en la Plataforma de Stripe
+Inicie sesión con su cuenta de desarrollador en el panel de Stripe.
+
+Asegúrese de activar el interruptor "Test mode" (Modo de prueba) ubicado en la esquina superior derecha del panel para evitar transacciones reales.
+
+En el menú lateral izquierdo, navegue hacia Developers y luego seleccione la opción API Keys.
+
+Copie el valor de la Publishable key y péguelo en la variable STRIPE_KEY de su archivo .env.
+
+Haga clic en revelar el valor de la Secret key, cópielo por completo y péguelo en la variable STRIPE_SECRET de su archivo .env.
+
+Configuración del Bot y Canal de Telegram
+Dentro de la aplicación de Telegram, inicie un chat con el usuario oficial @BotFather.
+
+Envíe el comando /newbot y proporcione un nombre descriptivo y un nombre de usuario único para su bot.
+
+@BotFather le responderá con un mensaje de éxito que incluye una cadena de texto larga; copie dicho Token de Acceso y colóquelo en la variable TELEGRAM_BOT_TOKEN.
+
+Cree un grupo o canal nuevo en Telegram, agregue a su bot recién creado como participante y otórguele permisos de Administrador para que pueda enviar mensajes de texto.
+
+Obtenga el ID numérico único de su grupo o canal (puede utilizar el bot de utilidad @userinfobot reenviándole un mensaje del canal, o consultar el historial de eventos llamando a la URL: https://api.telegram.org/bot<TU_TOKEN_DE_TELEGRAM>/getUpdates).
+
+Copie el ID obtenido (incluyendo el signo menos si corresponde a un grupo) y péguelo en la variable TELEGRAM_CHAT_ID.
+
+5. Matriz de Validación para Pruebas del Evaluador
+Para comprobar la resiliencia y el comportamiento lógico del controlador, procese transacciones simuladas utilizando las siguientes tarjetas en el formulario de Checkout:
+
+Tarjeta Visa Exitosa (4242 4242 4242 4242): Genera una orden con estado paid en la base de datos y activa la notificación automatizada en el chat de Telegram.
+
+Tarjeta de Fondos Insuficientes (4000 0000 0000 0002): El backend atrapa el fallo de la pasarela y retorna un mensaje controlado de rechazo bancario en color rojo.
+
+Tarjeta Protegida por Validación 3D Secure (4000 0025 0000 3155): Activa de manera proactiva la excepción de requerimiento de autenticación reforzada avanzada (SCA).
